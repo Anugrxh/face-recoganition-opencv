@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Face Detection & Recording</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Live Face Detection & Recording</h1>
+        <p>This feed is processed by a Python backend using OpenCV.</p>
+        <div class="video-wrapper">
+            <img src="{{ url_for('video_feed') }}" width="640" height="480">
+        </div>
+        
+        <!-- Recording Controls -->
+        <div class="controls">
+            <button id="startBtn">Start Recording</button>
+            <button id="stopBtn" style="display:none;">Stop Recording</button>
+        </div>
+        <p id="status" class="status-text"></p>
+
+    </div>
+
+    <!-- JavaScript to handle button clicks -->
+    <script>
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const statusText = document.getElementById('status');
+
+        // Event listener for the Start button
+        startBtn.addEventListener('click', () => {
+            fetch('/start_record', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        statusText.textContent = 'Recording...';
+                        statusText.style.color = '#e53e3e'; // Red color
+                        startBtn.style.display = 'none';
+                        stopBtn.style.display = 'inline-block';
+                    } else {
+                        statusText.textContent = data.message;
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        });
+
+        // Event listener for the Stop button
+        stopBtn.addEventListener('click', () => {
+            fetch('/stop_record', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        statusText.textContent = 'Recording saved!';
+                        statusText.style.color = '#38a169'; // Green color
+                        stopBtn.style.display = 'none';
+                        startBtn.style.display = 'inline-block';
+                    } else {
+                        statusText.textContent = data.message;
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        });
+    </script>
+</body>
+</html>
